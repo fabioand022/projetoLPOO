@@ -11,33 +11,34 @@ public class JogoDaVelha {
             {' ', ' ', ' '}
         };
         
-        char jogadorAtual = 'X';
-        boolean jogoEmAndamento = true;
-        int jogadas = 0;
+        System.out.println("=== JOGO DA VELHA EM JAVA ===\n");
+
+        char jogadorAtual = 'Z';
+       
+        while (jogadorAtual != 'X' && jogadorAtual != 'O') {
+            System.out.print("Escolha seu ícone: X ou O: ");
+            jogadorAtual = Character.toUpperCase(scanner.next().charAt(0));
+            if (jogadorAtual != 'X' && jogadorAtual != 'O'){
+                System.out.println("Ícone indisponível para o jogo, escolha novamente\n");};
+        };
         
-        System.out.println("=== JOGO DA VELHA EM JAVA ===");
+        boolean jogoEmAndamento = true;
+        int jogadas = 0, q = 0;
+        char jogarNovamente = 'Z';
+
         
         while (jogoEmAndamento) {
             // Mostra o tabuleiro atual
-            System.out.println("
-  0   1   2");
-            for (int i = 0; i < 3; i++) {
-                System.out.print(i + " ");
-                for (int j = 0; j < 3; j++) {
-                    System.out.print(" " + tabuleiro[i][j] + " ");
-                    if (j < 2) System.out.print("|");
-                }
-                System.out.println();
-                if (i < 2) System.out.println(" ---+---+---");
-            }
+            System.out.println("\n== PARTIDA "+q+" ==\n");
+            exibirTabuleiro(tabuleiro);
+
             
-            // Vez do jogador
-            System.out.println("
-Vez do jogador " + jogadorAtual);
-            System.out.print("Digite a linha (0, 1 ou 2): ");
-            int linha = scanner.nextInt();
-            System.out.print("Digite a coluna (0, 1 ou 2): ");
-            int coluna = scanner.nextInt();
+            // Vez do jogadorAtual
+            System.out.println("\nVez do jogador " + jogadorAtual);
+            System.out.print("Digite a linha (1, 2 ou 3): ");
+            int linha = scanner.nextInt()-1;
+            System.out.print("Digite a coluna (1, 2 ou 3): ");
+            int coluna = scanner.nextInt()-1;
             
             // Valida se a jogada é válida
             if (linha >= 0 && linha < 3 && coluna >= 0 && coluna < 3) {
@@ -56,38 +57,54 @@ Vez do jogador " + jogadorAtual);
                     if (ganhou) {
                         exibirTabuleiro(tabuleiro);
                         System.out.println("\nParabéns! O jogador " + jogadorAtual + " venceu!");
-                        jogoEmAndamento = false;
                     } else if (jogadas == 9) {
                         exibirTabuleiro(tabuleiro);
                         System.out.println("\nDeu velha! O jogo empatou.");
-                        jogoEmAndamento = false;
                     } else {
                         // Troca de jogador
                         jogadorAtual = (jogadorAtual == 'X') ? 'O' : 'X';
                     }
+
+                    
+
                     
                 } else {
                     System.out.println("\n[Erro] Essa posição já está ocupada! Tente de novo.");
                 }
             } else {
-                System.out.println("\n[Erro] Posição inválida! Digite valores entre 0 e 2.");
+                System.out.println("\n[Erro] Posição inválida! Digite valores entre 1 e 3.");
             }
         }
         
+        while (jogarNovamente != 'S' && jogarNovamente != 'N'){
+        System.out.println("Deseja ir outra partida? 'S' ou 'N' ");
+        jogarNovamente = Character.toUpperCase(scanner.next().charAt(0));
+
+        if (jogarNovamente != 'S' && jogarNovamente != 'N'){
+            System.out.println("Opção inválida, escolha novamente\n");};
+        }
+
+        if (jogarNovamente == 'N'){
+            jogoEmAndamento = false;
+        }
+        else { q++;
+        }
+
         scanner.close();
     }
     
-    // Método auxiliar para exibir o tabuleiro
+    // Método pra exibir o tabuleiro
     public static void exibirTabuleiro(char[][] tabuleiro) {
-        System.out.println("\n  0   1   2");
+    System.out.println("    0   1   2");
+    System.out.print("  _____________\n");
         for (int i = 0; i < 3; i++) {
-            System.out.print(i + " ");
+            System.out.print(i + " |");
             for (int j = 0; j < 3; j++) {
-                System.out.print(" " + tabuleiro[i][j] + " ");
-                if (j < 2) System.out.print("|");
-            }
+                    System.out.print(" " + tabuleiro[i][j] + " ");
+                    System.out.print("|");
+                }
             System.out.println();
-            if (i < 2) System.out.println(" ---+---+---");
+            if (i < 3) System.out.print("  _____________\n");
         }
     }
 }
