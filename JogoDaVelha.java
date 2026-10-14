@@ -36,10 +36,10 @@ public class JogoDaVelha {
     }
 
     //Método pra limpar o tabuleiro
-    public static void limparTabuleiro (char[][] tabuleiro){
+    public static void limparTabuleiro (char[][] tabuleiro,int n){
     
-    for (int i=0;i<3;i++){
-        for (int j=0;j<3;j++){
+    for (int i=0;i<n;i++){
+        for (int j=0;j<n;j++){
 
             tabuleiro[i][j] = ' ';
 
