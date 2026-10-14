@@ -6,7 +6,7 @@ public class MainJogoDaVelha {
         
         ///// Declaração de variáveis
         char jogadorAtual = 'Z', jogarNovamente = 'Z', p1, p2;   
-        int n = 0, n_2 = (n*n), jogadas = 0, numDePartidas = 1;
+        int n = 0, jogadas = 0, numDePartidas = 1;
         int pontuacao1 = 0, pontuacao2 = 0;
         boolean jogoEmAndamento = true;
 
@@ -49,6 +49,8 @@ public class MainJogoDaVelha {
     
 
         while (jogoEmAndamento) {
+
+            int n_2 = (n*n);
             // Mostra o tabuleiro atual
             System.out.println("\n== PARTIDA "+numDePartidas+" ==\n");
             JogoDaVelha.exibirTabuleiro(tabuleiro,n);
@@ -101,7 +103,7 @@ public class MainJogoDaVelha {
                     
                     if (jogarNovamente == 'N' || jogarNovamente == 'S'){ //Verifica se quer jogar novamente
 
-                        JogoDaVelha.limparTabuleiro(tabuleiro);
+                        JogoDaVelha.limparTabuleiro(tabuleiro,n);
                         ganhou = false;
                         jogadas = 0; 
                         
