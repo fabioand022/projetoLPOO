@@ -1,30 +1,42 @@
 import java.util.Scanner;
 
 
-// Método pra exibir o tabuleiro
 public class JogoDaVelha {
-
     static Scanner scanner = new Scanner(System.in);
 
-    public static void exibirTabuleiro(char[][] tabuleiro) {
+     
+    // Método pra exibir o tabuleiro
+    public static void exibirTabuleiro(char[][] tabuleiro,int n) {
+    
+    //Diz qunatos "_" vai ter pra delimitar vizualmente cada linha do tabuleiro
+    int numFatorLinha = (5+4*(n-1)); 
+    String stringFatorLinha = "_".repeat(numFatorLinha); 
 
-    System.out.println("    1   2   3");
-    System.out.print("  _____________\n");
 
-    for (int i = 0; i < 3; i++) {
+    //Cria a numeracao de linhas e colunas e todo o visual do tabuleiro no terminal ^-^ ~-~ {`_´}
+    System.out.print("    ");
+    
+    for (int i=0;i<n;i++){
+        System.out.print((i+1)+"   ");
+    }
+    
+    System.out.println("\n  "+stringFatorLinha);
+
+    for (int i = 0; i < n; i++) {
         System.out.print((i+1) + " |");
-        for (int j = 0; j < 3; j++) {
+        
+        for (int j = 0; j < n; j++) {
                 System.out.print(" " + tabuleiro[i][j] + " ");
                 System.out.print("|");
             }
         System.out.println();
-        if (i < 3) System.out.print("  _____________\n");
+        if (i < n){
+             System.out.println("  "+stringFatorLinha);}
     }
     }
 
+    //Método pra limpar o tabuleiro
     public static void limparTabuleiro (char[][] tabuleiro){
-
-    //Reseta o tabuleiro para casas em branco
     
     for (int i=0;i<3;i++){
         for (int j=0;j<3;j++){
@@ -34,9 +46,9 @@ public class JogoDaVelha {
             }}}
 
 
+    //Reseta ou finaliza a partida dependendo do jogador
     public static char resetarPartida(){
     
-    //Reseta ou finaliza a partida dependendo do jogador
         char escolha = 'Z';
         while (escolha != 'S' && escolha != 'N'){
                             System.out.println("Deseja ir outra partida? 'S' ou 'N' ");
@@ -50,6 +62,7 @@ public class JogoDaVelha {
         return escolha;
     }
 
+    //Verifica a vitória a cada jogada
     public static boolean verificarVitoria(char[][] tabuleiro, int n, int linha, int coluna, char jogadorAtual) {
 
     // 1. Verifica a linha
