@@ -1,100 +1,72 @@
-# ❌⭕ Jogo da Velha Personalizável em Java
+# Jogo da Velha Dinâmico em Java
 
-Uma implementação flexível e em linha de comando (CLI) do clássico **Jogo da Velha**, desenvolvida em Java. O diferencial deste projeto é permitir a escolha do tamanho do tabuleiro (de 2x2 até 9x9) e a contagem de pontuação em partidas consecutivas.
+Um jogo da velha feito em Java para terminal, com suporte a tabuleiros customizáveis ($n \times n$), pontuação entre partidas e suporte para dois jogadores locais.
 
----
+## Sobre o Projeto
 
-## 📌 Sumário
+Este projeto consiste em uma implementação do clássico **Jogo da Velha** via console. A aplicação foi estruturada em classes distintas para separar as responsabilidades do fluxo de jogo, exibição de interface e validações.
 
-- [Funcionalidades](#-funcionalidades)
-- [Estrutura do Projeto](#-estrutura-do-projeto)
-- [Pré-requisitos](#-pré-requisitos)
-- [Como Executar](#-como-executar)
-- [Como Jogar](#-como-jogar)
-- [Lógica de Verificação de Vitória](#-lógica-de-verificação-de-vitória)
-
----
-
-## ✨ Funcionalidades
-
-- 📏 **Tamanho Dinâmico do Tabuleiro:** O jogador pode escolher dimensões de **2x2 até 9x9**.
-- 🔀 **Escolha de Ícones:** Permite escolher entre jogar com `X` ou `O`.
-- 📊 **Placar da Sessão:** Acompanhamento contínuo da pontuação entre as partidas.
-- ⚡ **Detecção Eficiente de Vitória:** Verificação imediata por linha, coluna e diagonais (principal e secundária).
-- 🧹 **Reinício de Partida:** Opção para jogar novamente mantendo o placar atualizado e limpando o tabuleiro.
+### Destaques
+- **Tabuleiro Dinâmico:** Escolha tamanhos de $2 \times 2$ até $9 \times 9$.
+- **Personalização:** Definição dos nomes dos jogadores e escolha do ícone (`X` ou `O`).
+- **Placar e Partidas:** Controle de pontuação contínuo com opção de jogar novamente.
+- **Validação de Jogadas:** Detecção automática de linhas, colunas e diagonais vitoriosas para qualquer tamanho de matriz $n \times n$.
 
 ---
 
-## 📁 Estrutura do Projeto
+## Arquitetura do Projeto
 
-O código-fonte está dividido em duas classes principais:
+O código-fonte é dividido em 4 classes principais:
 
-```text
-.
-├── JogoDaVelha.java      # Métodos Utilitários (exibição, limpeza, verificação de vitória)
-└── MainJogoDaVelha.java  # Fluxo principal do jogo, gerenciamento de turnos e pontuação
-```
+1. **`Main.java`**
+   - Ponto de entrada do programa (`main`).
+   - Coleta os nomes dos dois jogadores e valida a dimensão $n$ do tabuleiro.
+   - Gerencia a instância principal do `Scanner`.
 
-### Detalhes dos Arquivos:
+2. **`Inicio.java`**
+   - Responsável pela renderização visual do tabuleiro e das marcações das coordenadas no terminal.
 
-- **`JogoDaVelha.java`**:
-  - `exibirTabuleiro(char[][] tabuleiro, int n)`: Renderiza o tabuleiro com numeração de linhas/colunas e divisores adaptativos.
-  - `limparTabuleiro(char[][] tabuleiro, int n)`: Reseta todas as posições para espaço em branco.
-  - `verificarVitoria(...)`: Checa dinamicamente se a última jogada completou uma sequência vitoriosa.
-  - `resetarPartida()`: Pergunta aos jogadores se desejam iniciar um novo confronto.
+3. **`Meio.java`**
+   - Contém o loop principal da partida e a lógica da mecânica de jogo.
+   - Trata a alternância de turnos, leitura das posições informadas pelos jogadores e atualização de pontuação.
 
-- **`MainJogoDaVelha.java`**:
-  - Captura as preferências iniciais (dimensão $n$, ícone inicial).
-  - Executa o loop principal de partidas e alternância de turnos.
-  - Trata validação de entradas e contagem do placar.
-
----
-
-## 🛠️ Pré-requisitos
-
-Para rodar o projeto você precisará apenas do **JDK (Java Development Kit)** instalado em sua máquina (versão 11 ou superior recomendada).
-
-Para verificar se o Java está instalado, rode no terminal:
-```bash
-java -version
-```
+4. **`Fim.java`**
+   - Fornece métodos utilitários de encerramento e validação:
+     - Limpeza do tabuleiro.
+     - Verificação das condições de vitória (linhas, colunas, diagonal principal e secundária).
+     - Confirmação de nova partida.
 
 ---
 
-## 🚀 Como Executar
+## Requisitos
 
-1. **Clone ou baixe o repositório** contendo os arquivos `JogoDaVelha.java` e `MainJogoDaVelha.java`.
-2. **Abra o terminal** na pasta do projeto.
-3. **Compile** os arquivos Java:
+- **Java JDK:** Versão 11 ou superior (devido ao uso do método `String.repeat()`).
+
+---
+
+## Como Executar
+
+1. **Clonar ou baixar o repositório:**
+   Certifique-se de que todos os arquivos (`Main.java`, `Inicio.java`, `Meio.java`, `Fim.java`) estejam na mesma pasta.
+
+2. **Compilar os arquivos:**
+   Abra o terminal no diretório do projeto e execute:
    ```bash
-   javac JogoDaVelha.java MainJogoDaVelha.java
+   javac *.java
    ```
-4. **Execute** a classe principal:
+
+3. **Iniciar o jogo:**
    ```bash
-   java MainJogoDaVelha
+   java Main
    ```
 
 ---
 
-## 🎮 Como Jogar
+## Como Jogar
 
-1. **Defina a Dimensão ($n$):** Digite um número inteiro entre $2$ e $9$ para definir o tamanho da grade ($n \times n$).
-2. **Escolha o Símbolo:** Escolha se o Jogador 1 será `X` ou `O`.
-3. **Faça as Jogadas:**
-   - Em seu turno, informe o **número da linha** (baseado nos números indicados nas margens).
-   - Informe o **número da coluna**.
-4. **Condição de Fim de Jogo:**
-   - Ganha quem preencher primeiro uma linha, coluna ou diagonal completa.
-   - Caso o tabuleiro encha sem vencedores, será declarada "Velha" (empate).
-5. **Próxima Partida:** Ao final de uma rodada, responda com `S` (Sim) para jogar novamente mantendo o placar, ou `N` (Não) para encerrar.
-
----
-
-## 🧠 Lógica de Verificação de Vitória
-
-A checagem do vencedor ocorre em tempo $O(n)$ a cada jogada com base na última posição preenchida (`linha`, `coluna`):
-
-1. **Linha:** Checa todos os elementos de `tabuleiro[linha][i]`.
-2. **Coluna:** Checa todos os elementos de `tabuleiro[i][coluna]`.
-3. **Diagonal Principal:** Verificada apenas se $i == j$.
-4. **Diagonal Secundária:** Verificada para elementos onde $j = n - i - 1$.
+1. Digite o nome do **Jogador 1** e do **Jogador 2**.
+2. Defina o tamanho do tabuleiro $n$ (de 2 a 9).
+3. O Jogador 1 escolhe o ícone inicial (`X` ou `O`).
+4. A cada turno, informe o número da **linha** e da **coluna** onde deseja posicionar sua jogada.
+5. O jogo encerra quando um jogador completar uma linha, coluna ou diagonal, ou quando o tabuleiro ficar cheio (empate).
+6. Responda com `S` (Sim) ou `N` (Não) para definir se deseja iniciar uma nova partida com o mesmo placar.
