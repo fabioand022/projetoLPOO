@@ -1,72 +1,87 @@
-# Jogo da Velha Dinâmico em Java
+# Board Game Engine (LPOO 2026.2)
 
-Um jogo da velha feito em Java para terminal, com suporte a tabuleiros customizáveis ($n \times n$), pontuação entre partidas e suporte para dois jogadores locais.
+Game Engine em Java para jogos de tabuleiro. **Os jogos não estão no código:** cada jogo é um
+arquivo JSON em `games/`; a Engine lê o arquivo, valida, monta os objetos e executa a partida no terminal.
 
-## Sobre o Projeto
+## Compilar, executar e testar
 
-Este projeto consiste em uma implementação do clássico **Jogo da Velha** via console. A aplicação foi estruturada em classes distintas para separar as responsabilidades do fluxo de jogo, exibição de interface e validações.
+Requer JDK 17+ (testado com 21). A partir da raiz do projeto:
 
-### Destaques
-- **Tabuleiro Dinâmico:** Escolha tamanhos de $2 \times 2$ até $9 \times 9$.
-- **Personalização:** Definição dos nomes dos jogadores e escolha do ícone (`X` ou `O`).
-- **Placar e Partidas:** Controle de pontuação contínuo com opção de jogar novamente.
-- **Validação de Jogadas:** Detecção automática de linhas, colunas e diagonais vitoriosas para qualquer tamanho de matriz $n \times n$.
+```bash
+./build.sh                          # compila em ./bin
+java -cp bin Main                   # menu com os jogos de games/
+java -cp bin Main games/damas.json  # executa um arquivo diretamente
+./test.sh                           # 63 testes + teste de variações inválidas do JSON
+```
 
----
+Windows: use `build.bat` e `test.bat`; depois `java -cp bin Main`.
+Manual (sem scripts): `javac -d bin $(find src -name '*.java')` e `java -cp bin Main`.
+Durante o jogo:
+- `sair` em qualquer pergunta encerra o programa; no nome do jogador, `bot` cria um computador (jogadas aleatórias).
+- `ajuda` lista as jogadas possíveis.
+- Em jogos de mover peças, digite origem e destino (`6 1 5 2`) ou só a peça (`6 1`) para ver os destinos possíveis.
+- Em terminais interativos a tela usa cores e é limpa a cada jogada; use `NO_COLOR=1` para desligar as cores.
 
-## Arquitetura do Projeto
+## Jogos incluídos (todos só JSON)
 
-O código-fonte é dividido em 4 classes principais:
+| Arquivo | Recursos combinados |
+|---|---|
+| `jogo_da_velha.json`, `jogo_da_velha_5x5.json`, `jogo_da_velha_3_jogadores.json` | posicionamento + alinhamento (só mudam parâmetros) |
+| `connect_four.json` | posicionamento com gravidade + alinhamento |
+| `damas.json` | preenchimento xadrez + passo diagonal + salto obrigatório em cadeia + eliminação/bloqueio |
+| `reversi.json` | setup explícito + captura FLIP exigida + passar a vez + maioria de peças |
+| `corrida.json` | passo + captura por substituição + chegada a linha alvo |
+| `hasami_shogi.json` | deslize + captura por cerco + limite de jogadas |
 
-1. **`Main.java`**
-   - Ponto de entrada do programa (`main`).
-   - Coleta os nomes dos dois jogadores e valida a dimensão $n$ do tabuleiro.
-   - Gerencia a instância principal do `Scanner`.
+## Esquema do arquivo de configuração
 
-2. **`Inicio.java`**
-   - Responsável pela renderização visual do tabuleiro e das marcações das coordenadas no terminal.
+Linhas/colunas/jogadores são **1-based** no JSON. Textos de tipo aceitam atalho: `"placement": "EMPTY_POSITION"`.
 
-3. **`Meio.java`**
-   - Contém o loop principal da partida e a lógica da mecânica de jogo.
-   - Trata a alternância de turnos, leitura das posições informadas pelos jogadores e atualização de pontuação.
+```jsonc
+{
+  "game": "Nome",
+  "board":   { "rows": 8, "columns": 8, "blocked": [[1,1]] },            // blocked opcional
+  "players": { "count": 2, "symbols": ["X","O"], "forward": ["DOWN","UP"] },  // forward opcional
+  "setup":   { ... },                                                    // opcional (padrão EMPTY)
+  "rules": {
+    "placement": ...   // OU "movement": ...  (exatamente um)
+    "capture":   ...,                          // opcional
+    "winCondition": {...} / "winConditions": [...],   // pelo menos uma
+    "drawCondition": {...} / "drawConditions": [...]  // padrão: BOARD_FULL se for posicionamento
+  },
+  "turns": { "startingPlayer": 1, "passWhenNoMoves": false }             // opcional
+}
+```
 
-4. **`Fim.java`**
-   - Fornece métodos utilitários de encerramento e validação:
-     - Limpeza do tabuleiro.
-     - Verificação das condições de vitória (linhas, colunas, diagonal principal e secundária).
-     - Confirmação de nova partida.
+| Seção | Tipos (`"type"`) e parâmetros |
+|---|---|
+| `setup` | `EMPTY` · `FILL_ROWS` (`fill:[{player,rows:[..]}]`, `pattern`: `ALL`/`CHECKERBOARD`) · `EXPLICIT` (`pieces:[{player,row,column}]`) |
+| `placement` | `EMPTY_POSITION` · `GRAVITY_COLUMN` (`direction`: `DOWN`/`UP`) |
+| `movement` | `STEP` (`directions`, `distance`=1) · `SLIDE` (`directions`, `maxDistance`, 0 = ilimitado) |
+| `capture` | `NONE` · `JUMP` · `REPLACEMENT` · `SANDWICH` · `FLIP` — opções `mandatory`, `required`, `chain`, `directions` |
+| `winCondition` | `ALIGNMENT` (`quantity`) · `ELIMINATION` · `REACH_POSITION` (`targets:[{player,row,column}]`, aceita `"FIRST"`/`"LAST"`) · `BLOCKED_OPPONENT` · `MOST_PIECES` |
+| `drawCondition` | `BOARD_FULL` · `MOVE_LIMIT` (`moves`) · `NO_LEGAL_MOVES` |
 
----
+Conjuntos de direção: `ORTHOGONAL`, `DIAGONAL`, `ALL`, `FORWARD`, `FORWARD_DIAGONAL`, `FORWARD_AND_SIDES`
+(os `FORWARD*` dependem do jogador: `forward` define se a "frente" é `DOWN` ou `UP`).
 
-## Requisitos
+Erros de configuração são mostrados sem stack trace, por exemplo:
+`Regra de vitória 'SUPER_WIN' não reconhecida.` + lista dos tipos disponíveis.
+Campos desconhecidos geram **aviso** (não erro).
 
-- **Java JDK:** Versão 11 ou superior (devido ao uso do método `String.repeat()`).
+## Estrutura
 
----
+```
+src/Main.java
+src/engine/model/       Position, Direction(Set), Piece, Player, Move, BoardView, GameView
+src/engine/core/        Board (escrita package-private), Game, GameRules, MoveResult, TurnSettings
+src/engine/rules/       interfaces (ActionRule, CaptureRule, WinCondition, DrawCondition...)
+  placement/ movement/ capture/ win/ draw/ setup/   implementações
+src/engine/config/      JsonParser, ConfigNode, Registry, RuleRegistries, GameLoader, GameConfig
+src/engine/ui/          TerminalUI, BoardRenderer, RandomBot
+test/EngineTests.java   testes sem dependências
+games/                  configurações dos jogos
+docs/                   diagrama de classes e guia de extensão
+```
 
-## Como Executar
-
-1. **Clonar ou baixar o repositório:**
-   Certifique-se de que todos os arquivos (`Main.java`, `Inicio.java`, `Meio.java`, `Fim.java`) estejam na mesma pasta.
-
-2. **Compilar os arquivos:**
-   Abra o terminal no diretório do projeto e execute:
-   ```bash
-   javac *.java
-   ```
-
-3. **Iniciar o jogo:**
-   ```bash
-   java Main
-   ```
-
----
-
-## Como Jogar
-
-1. Digite o nome do **Jogador 1** e do **Jogador 2**.
-2. Defina o tamanho do tabuleiro $n$ (de 2 a 9).
-3. O Jogador 1 escolhe o ícone inicial (`X` ou `O`).
-4. A cada turno, informe o número da **linha** e da **coluna** onde deseja posicionar sua jogada.
-5. O jogo encerra quando um jogador completar uma linha, coluna ou diagonal, ou quando o tabuleiro ficar cheio (empate).
-6. Responda com `S` (Sim) ou `N` (Não) para definir se deseja iniciar uma nova partida com o mesmo placar.
+Mais detalhes: `docs/DIAGRAMA_DE_CLASSES.md` e `docs/EXTENSIBILIDADE.md`.
