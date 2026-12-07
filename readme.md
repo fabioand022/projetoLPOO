@@ -14,7 +14,17 @@ java -cp bin Main games/damas.json  # executa um arquivo diretamente
 ./test.sh                           # 63 testes + teste de variações inválidas do JSON
 ```
 
-Windows: use `build.bat` e `test.bat`; depois `java -cp bin Main`.
+Windows (sem precisar digitar comandos):
+
+```bat
+build.bat                  :: compila em .\bin
+run.bat                    :: compila (se ainda não compilou) e abre o menu de jogos
+run.bat games\damas.json   :: executa um arquivo diretamente
+test.bat                   :: roda os testes
+```
+
+O `run.bat` pode ser executado com duplo clique ou pelo `cmd`/PowerShell (neste, use `.\run.bat`).
+
 Manual (sem scripts): `javac -d bin $(find src -name '*.java')` e `java -cp bin Main`.
 Durante o jogo:
 - `sair` em qualquer pergunta encerra o programa; no nome do jogador, `bot` cria um computador (jogadas aleatórias).
@@ -72,6 +82,9 @@ Campos desconhecidos geram **aviso** (não erro).
 ## Estrutura
 
 ```
+build.sh, build.bat     compilam em ./bin
+run.bat                 compila (se preciso) e executa no Windows
+test.sh, test.bat       compilam e executam os testes
 src/Main.java
 src/engine/model/       Position, Direction(Set), Piece, Player, Move, BoardView, GameView
 src/engine/core/        Board (escrita package-private), Game, GameRules, MoveResult, TurnSettings
@@ -79,7 +92,7 @@ src/engine/rules/       interfaces (ActionRule, CaptureRule, WinCondition, DrawC
   placement/ movement/ capture/ win/ draw/ setup/   implementações
 src/engine/config/      JsonParser, ConfigNode, Registry, RuleRegistries, GameLoader, GameConfig
 src/engine/ui/          TerminalUI, BoardRenderer, RandomBot
-test/EngineTests.java   testes sem dependências
+test/                   EngineTests.java e FuzzTests.java (sem dependências)
 games/                  configurações dos jogos
 docs/                   diagrama de classes e guia de extensão
 ```
